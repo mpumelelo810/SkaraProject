@@ -78,7 +78,7 @@ def run(input_csv: Path, output_csv: Path) -> int:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--input", type=Path, required=True, help="CSV exported from employer_monthly_compliance")
+    parser.add_argument("--input", type=Path, required=True, help="CSV exported from employer_risk_profiles")
     parser.add_argument("--output", type=Path, default=Path("data/generated/risk_scored.csv"))
     args = parser.parse_args()
     print(f"Scored {run(args.input, args.output):,} employer-period rows.")
