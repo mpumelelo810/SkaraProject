@@ -1,5 +1,7 @@
 # ENPF Employer Compliance & Risk Analytics Portfolio
 
+![ENPF Portfolio Checks](https://github.com/mpumelelo810/SkaraProject/actions/workflows/enpf-portfolio.yml/badge.svg)
+
 An independent synthetic-data portfolio project demonstrating how a compliance analyst can monitor employer registration, reconcile payroll and statutory contributions, identify exceptions, prioritise employer reviews, and communicate findings through Power BI and Excel.
 
 > **Important:** This is an educational portfolio project. It is not developed, endorsed, or operated by ENPF. All employer, employee, payroll, return, payment and case information generated here is fictional. It is not official ENPF data, legal advice, a determination of liability, or proof of fraud.
