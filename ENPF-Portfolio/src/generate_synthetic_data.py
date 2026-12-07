@@ -99,6 +99,9 @@ def generate(output_dir: Path, seed: int = SEED) -> dict[str, int]:
             late_payment = index == 7 and month_index % 2 == 0
             if late_payment:
                 scenario_codes.append(("LATE_PAYMENT", "Payment is received after the monitoring due date."))
+            late_return = index == 22 and month_index % 3 == 0
+            if late_return:
+                scenario_codes.append(("LATE_RETURN", "Employer return is submitted after the monitoring due date."))
 
             missing_return = index == 13 and period in {date(2026, 3, 1), date(2026, 4, 1), date(2026, 5, 1)}
             if missing_return:
@@ -120,7 +123,7 @@ def generate(output_dir: Path, seed: int = SEED) -> dict[str, int]:
                     "declared_employee_count": len(active),
                     "declared_contributory_wages": f"{declared_wages:.2f}",
                     "declared_total_contribution": f"{declared_total:.2f}",
-                    "submitted_at": (due - timedelta(days=rng.randint(2, 15)) + timedelta(days=rng.randint(0, 5))).isoformat(),
+                    "submitted_at": (due + timedelta(days=rng.randint(1, 10)) if late_return else due - timedelta(days=rng.randint(2, 15))).isoformat(),
                     "return_status": "SUBMITTED",
                 })
                 amount = expected_total
