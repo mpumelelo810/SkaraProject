@@ -10,6 +10,7 @@ with payroll as (
         round(sum(least(p.gross_wages, cfg.wage_ceiling))
             filter (where p.eligible_employee), 2) as expected_contributory_wages,
         round(sum(p.gross_wages) filter (where p.eligible_employee), 2) as gross_payroll_total,
+        max(cfg.due_days_after_month_end) as due_days_after_month_end,
         round(sum(least(p.gross_wages, cfg.wage_ceiling) *
             (cfg.employer_rate + cfg.employee_rate))
             filter (where p.eligible_employee), 2) as expected_total_contribution,
@@ -20,6 +21,7 @@ with payroll as (
     from enpf_demo.payroll_records p
     join enpf_demo.compliance_rule_config cfg
       on cfg.effective_year = extract(year from p.contribution_month)::smallint
+     and cfg.is_operationally_confirmed = true
     group by p.employer_id, p.contribution_month
 ),
 payments as (
@@ -43,7 +45,8 @@ base as (
         r.declared_total_contribution, r.submitted_at as return_submitted_date,
         pay.total_paid, pay.last_payment_date,
         coalesce(pay.payment_count, 0) as payment_count,
-        ((p.contribution_month + interval '1 month')::date - 1 + 21) as due_date,
+        ((p.contribution_month + interval '1 month')::date - 1
+            + p.due_days_after_month_end) as due_date,
         greatest(coalesce(p.expected_total_contribution, 0) -
                  coalesce(pay.total_paid, 0), 0)::numeric(14,2) as outstanding_amount
     from payroll p
