@@ -10,7 +10,7 @@ from pathlib import Path
 
 SEED = 1974
 START = date(2025, 1, 1)
-END = date(2026, 12, 1)
+END = date(2026, 10, 1)
 SECTORS = ["Retail", "Construction", "Manufacturing", "Agriculture", "Hospitality", "Transport", "Professional Services"]
 REGIONS = ["Hhohho", "Manzini", "Shiselweni", "Lubombo"]
 CEILINGS = {2025: 4000.0, 2026: 4300.0}
