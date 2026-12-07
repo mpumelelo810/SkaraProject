@@ -29,8 +29,11 @@ Section 21(2) describes a potential 7.5% addition on unpaid contribution amounts
 | Declaration shortfall | Declared contribution more than 5% below payroll-derived expected amount | Possible under-declaration or reconciliation issue |
 | Payment shortfall | Received amount more than 5% below expected after due date | Potential arrears |
 | Late payment | A received date is after due date | Late-remittance trend |
+| Late return | Return submission date is after due date | Delayed reporting trend |
+| Registration review | Employer registration status is not ACTIVE | Verify registration status before enforcement decisions |
 | Payroll mismatch | Declared contributory wages more than 5% below payroll records | Possible discrepancy |
 | Headcount drop | Eligible employee count falls by more than 30% month-on-month | Change requiring explanation |
+| Payroll spike | Gross payroll exceeds the previous six-period average by more than 75% | Unusual change requiring payroll evidence |
 
 The 5% tolerance and risk weights are portfolio assumptions, not ENPF policy thresholds. They should be calibrated against authorised operational evidence and false-positive analysis.
 
