@@ -76,7 +76,7 @@ The generator creates CSV files in data/generated/: employers, payroll records, 
 
 Use a dedicated portfolio Supabase project. Run sql/001_schema_and_rules.sql, then sql/002_compliance_views.sql. Review each script before running it. These scripts create an isolated enpf_demo schema; they do not modify Sikhwama tables.
 
-Create a dedicated database login and grant it membership in the enpf_bi_reader role for Power BI / Excel. Do not use the administrator account for business intelligence. The BI role has read-only access to synthetic reporting sources and does not receive access to the ground-truth table.
+Create a dedicated loader login and grant it membership in the enpf_data_loader role only while loading the synthetic CSVs. Create a separate read-only login and grant it membership in the enpf_bi_reader role for Power BI / Excel. Do not use the administrator account for business intelligence. The BI role does not receive access to the ground-truth table or investigation case notes.
 
 ### Load the generated records
 
