@@ -32,7 +32,7 @@ Official references:
 - Employer information: https://enpf.co.sz/employers/
 - Documents and forms: https://enpf.co.sz/documents-forms/
 
-The generator covers January 2025 through October 2026 so generated payroll and payment dates are not in the future relative to the December 2026 portfolio build. Later years are included in the rules table as published ceiling references, but rates and future changes must be verified.
+The generator covers January 2025 through October 2026. Normal synthetic payments are dated on or before the due date; planted late-payment scenarios are dated after it. Later years are included in the rules table as published ceiling references, but the SQL views exclude unconfirmed rule years until an authorised reviewer verifies the rate and marks the rule operationally confirmed.
 
 ## Repository structure
 
