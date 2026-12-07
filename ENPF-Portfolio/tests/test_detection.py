@@ -48,6 +48,12 @@ class ComplianceDetectionTests(unittest.TestCase):
         row["expected_employee_count"] = "10"
         self.assertTrue(assess_row(row)["flag_headcount_drop"])
 
+    def test_payroll_spike_is_flagged(self):
+        row = self.base_row()
+        row["gross_payroll_total"] = "40000"
+        row["prior_avg_gross_payroll"] = "10000"
+        self.assertTrue(assess_row(row)["flag_payroll_spike"])
+
 
 if __name__ == "__main__":
     unittest.main()
