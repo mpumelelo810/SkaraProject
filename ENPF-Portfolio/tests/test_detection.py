@@ -15,6 +15,8 @@ class ComplianceDetectionTests(unittest.TestCase):
             "prior_employee_count": "20",
             "due_date": "2026-02-21",
             "last_payment_date": "2026-02-18",
+            "return_submitted_date": "2026-02-15",
+            "registration_status": "ACTIVE",
             "return_submitted": "true",
             "as_of_date": "2026-03-10",
         }
@@ -53,6 +55,16 @@ class ComplianceDetectionTests(unittest.TestCase):
         row["gross_payroll_total"] = "40000"
         row["prior_avg_gross_payroll"] = "10000"
         self.assertTrue(assess_row(row)["flag_payroll_spike"])
+
+    def test_late_return_is_flagged(self):
+        row = self.base_row()
+        row["return_submitted_date"] = "2026-03-01"
+        self.assertTrue(assess_row(row)["flag_late_return"])
+
+    def test_pending_registration_is_flagged(self):
+        row = self.base_row()
+        row["registration_status"] = "PENDING"
+        self.assertTrue(assess_row(row)["flag_registration_review"])
 
 
 if __name__ == "__main__":
