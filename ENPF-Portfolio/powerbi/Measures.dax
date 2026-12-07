@@ -1,0 +1,80 @@
+// Model tables: EmployerCompliance and RiskAlerts.
+// Create a one-to-many relationship from Employers[employer_id] to
+// EmployerCompliance[employer_id], and a Calendar relationship on month.
+
+Total Employer Periods =
+COUNTROWS ( EmployerCompliance )
+
+Employers Monitored =
+DISTINCTCOUNT ( EmployerCompliance[employer_id] )
+
+Expected Contributions =
+SUM ( EmployerCompliance[expected_total_contribution] )
+
+Contributions Received =
+SUM ( EmployerCompliance[total_paid] )
+
+Outstanding Contributions =
+SUM ( EmployerCompliance[outstanding_amount] )
+
+Employer Periods with Returns =
+CALCULATE ( [Total Employer Periods], EmployerCompliance[return_submitted] = TRUE () )
+
+Return Submission Rate =
+DIVIDE ( [Employer Periods with Returns], [Total Employer Periods] )
+
+On-Time Full Payment Periods =
+CALCULATE (
+    [Total Employer Periods],
+    EmployerCompliance[payment_monitoring_status] = "PAID_ON_TIME"
+)
+
+On-Time Full Payment Rate =
+DIVIDE ( [On-Time Full Payment Periods], [Total Employer Periods] )
+
+High-Risk Employer Periods =
+CALCULATE ( [Total Employer Periods], EmployerCompliance[risk_tier] = "HIGH" )
+
+Medium-Risk Employer Periods =
+CALCULATE ( [Total Employer Periods], EmployerCompliance[risk_tier] = "MEDIUM" )
+
+Open Risk Alerts =
+COUNTROWS ( RiskAlerts )
+
+Employers with High Risk =
+CALCULATE (
+    DISTINCTCOUNT ( EmployerCompliance[employer_id] ),
+    EmployerCompliance[risk_tier] = "HIGH"
+)
+
+Average Risk Score =
+AVERAGE ( EmployerCompliance[risk_score] )
+
+Contribution Reconciliation Variance =
+[Expected Contributions] - [Contributions Received]
+
+// Calendar table for monthly trends:
+Calendar =
+CALENDAR (
+    MIN ( EmployerCompliance[contribution_month] ),
+    MAX ( EmployerCompliance[contribution_month] )
+)
+
+Year =
+YEAR ( 'Calendar'[Date] )
+
+Month =
+FORMAT ( 'Calendar'[Date], "MMM" )
+
+Year Month =
+FORMAT ( 'Calendar'[Date], "YYYY-MM" )
+
+// Dashboard suggestions:
+// Management overview: cards for employers, expected, paid, outstanding, high risk.
+// Trend: expected vs received contributions by month.
+// Employer risk: risk tier by sector/region and employer.
+// Investigation: employer, period, reason, score, due date, outstanding balance.
+// Inspection worklist: risk score descending, then outstanding amount descending.
+//
+// Never import or join enpf_demo.ground_truth_scenarios into detection features.
+// It is for offline evaluation only.
