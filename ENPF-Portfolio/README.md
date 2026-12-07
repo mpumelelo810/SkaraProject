@@ -30,7 +30,7 @@ Official references:
 - Employer information: https://enpf.co.sz/employers/
 - Documents and forms: https://enpf.co.sz/documents-forms/
 
-The generator covers 2025–2026. Later years are included in the rules table as published ceiling references, but rates and future changes must be verified.
+The generator covers January 2025 through October 2026 so generated payroll and payment dates are not in the future relative to the December 2026 portfolio build. Later years are included in the rules table as published ceiling references, but rates and future changes must be verified.
 
 ## Repository structure
 
@@ -90,7 +90,7 @@ The loader inserts records only and skips conflicting keys. It never truncates o
 
 ### Connect Power BI Desktop
 
-Use Get Data → PostgreSQL database. Enter the exact host and port from the portfolio project's Supabase Session Pooler connection details, database name postgres and the dedicated read-only login. Use the M queries under powerbi/ to select the employer_monthly_compliance and risk_alerts views.
+Use Get Data → PostgreSQL database. Enter the exact host and port from the portfolio project's Supabase Session Pooler connection details, database name postgres and the dedicated read-only login. Use the M queries under powerbi/ to select the employer_risk_profiles and risk_alerts views.
 
 Use DirectQuery for a monitoring-style report where supported. Automatic page refresh is periodic polling, not instant push streaming. Use Import with scheduled refresh where DirectQuery is unsuitable.
 
@@ -115,7 +115,7 @@ Suggested slicers: contribution month, region, sector, registration status and r
 
 ## Detection rules
 
-The model checks missing returns after the due date, declared contribution shortfalls, overdue underpayments, late payments, payroll/return wage mismatches and material month-on-month headcount decreases.
+The model checks missing returns after the due date, declared contribution shortfalls, overdue underpayments, late returns, late payments, registration status requiring verification, payroll/return wage mismatches, gross-payroll spikes and material month-on-month headcount decreases.
 
 The risk score is an explainable prioritisation aid, not a fraud probability or legal conclusion. The 5% tolerances and score weights are demonstration assumptions that should be calibrated with operational evidence and false-positive analysis.
 
