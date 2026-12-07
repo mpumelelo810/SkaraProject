@@ -109,16 +109,11 @@ create index if not exists cases_status_created_idx
 
 -- A non-login permission group. Create a dedicated LOGIN role securely in
 -- your database administration workflow and grant it membership in this role.
-do $$
+do $
 begin
     if not exists (select 1 from pg_roles where rolname = 'enpf_bi_reader') then
         create role enpf_bi_reader nologin;
     end if;
-end
-$$;
-
-do $
-begin
     if not exists (select 1 from pg_roles where rolname = 'enpf_data_loader') then
         create role enpf_data_loader nologin;
     end if;
