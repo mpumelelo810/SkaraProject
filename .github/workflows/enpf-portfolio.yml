@@ -1,0 +1,30 @@
+name: ENPF Portfolio Checks
+
+on:
+  push:
+    paths:
+      - "ENPF-Portfolio/**"
+      - ".github/workflows/enpf-portfolio.yml"
+  pull_request:
+    paths:
+      - "ENPF-Portfolio/**"
+      - ".github/workflows/enpf-portfolio.yml"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ENPF-Portfolio
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run rule unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Generate sample synthetic records
+        run: python src/generate_synthetic_data.py --output /tmp/enpf-demo-data
