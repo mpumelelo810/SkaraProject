@@ -9,6 +9,7 @@ with payroll as (
         count(*) filter (where p.eligible_employee) as expected_employee_count,
         round(sum(least(p.gross_wages, cfg.wage_ceiling))
             filter (where p.eligible_employee), 2) as expected_contributory_wages,
+        round(sum(p.gross_wages) filter (where p.eligible_employee), 2) as gross_payroll_total,
         round(sum(least(p.gross_wages, cfg.wage_ceiling) *
             (cfg.employer_rate + cfg.employee_rate))
             filter (where p.eligible_employee), 2) as expected_total_contribution,
@@ -77,7 +78,10 @@ as
 with trend as (
     select c.*,
         lag(expected_employee_count) over
-          (partition by employer_id order by contribution_month) as prior_employee_count
+          (partition by employer_id order by contribution_month) as prior_employee_count,
+        avg(gross_payroll_total) over
+          (partition by employer_id order by contribution_month
+           rows between 6 preceding and 1 preceding) as prior_avg_gross_payroll
     from enpf_demo.employer_monthly_compliance c
 ),
 flags as (
@@ -88,7 +92,9 @@ flags as (
         (last_payment_date > due_date) as flag_late_payment,
         (return_submitted and declared_contributory_wages < expected_contributory_wages * 0.95) as flag_payroll_mismatch,
         (prior_employee_count is not null and prior_employee_count > 0
-          and expected_employee_count < prior_employee_count * 0.70) as flag_headcount_drop
+          and expected_employee_count < prior_employee_count * 0.70) as flag_headcount_drop,
+        (prior_avg_gross_payroll is not null and prior_avg_gross_payroll > 0
+          and gross_payroll_total > prior_avg_gross_payroll * 1.75) as flag_payroll_spike
     from trend
 ),
 scored as (
@@ -99,7 +105,8 @@ scored as (
             (case when flag_payment_shortfall then 35 else 0 end) +
             (case when flag_late_payment then 25 else 0 end) +
             (case when flag_payroll_mismatch then 25 else 0 end) +
-            (case when flag_headcount_drop then 15 else 0 end)
+            (case when flag_headcount_drop then 15 else 0 end) +
+            (case when flag_payroll_spike then 20 else 0 end)
         )::integer as risk_score
     from flags
 )
@@ -113,7 +120,8 @@ select *,
         case when flag_payment_shortfall then 'Payment shortfall after due date' end,
         case when flag_late_payment then 'Payment received after due date' end,
         case when flag_payroll_mismatch then 'Declared payroll below payroll records' end,
-        case when flag_headcount_drop then 'Employee count decreased materially' end
+        case when flag_headcount_drop then 'Employee count decreased materially' end,
+        case when flag_payroll_spike then 'Gross payroll increased sharply versus recent history' end
     ) as risk_reasons
 from scored;
 
@@ -154,7 +162,13 @@ select employer_id, employer_name, sector, region, contribution_month,
        due_date, risk_score, risk_tier, 'HEADCOUNT_DROP',
        'Eligible employee count decreased by more than 30% compared with the prior month.',
        outstanding_amount
-from enpf_demo.employer_risk_profiles where flag_headcount_drop;
+from enpf_demo.employer_risk_profiles where flag_headcount_drop
+union all
+select employer_id, employer_name, sector, region, contribution_month,
+       due_date, risk_score, risk_tier, 'PAYROLL_SPIKE',
+       'Gross payroll increased sharply versus the prior six-period average; verify supporting records.',
+       outstanding_amount
+from enpf_demo.employer_risk_profiles where flag_payroll_spike;
 
 create or replace view enpf_demo.inspection_worklist
 with (security_invoker = true)
