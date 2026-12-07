@@ -107,18 +107,10 @@ create index if not exists payments_employer_month_idx
 create index if not exists cases_status_created_idx
     on enpf_demo.investigation_cases(case_status, created_at desc);
 
--- A non-login permission group. Create a dedicated LOGIN role securely in
--- your database administration workflow and grant it membership in this role.
-do $
-begin
-    if not exists (select 1 from pg_roles where rolname = 'enpf_bi_reader') then
-        create role enpf_bi_reader nologin;
-    end if;
-    if not exists (select 1 from pg_roles where rolname = 'enpf_data_loader') then
-        create role enpf_data_loader nologin;
-    end if;
-end
-$;
+-- Create these non-login groups once. Add separate LOGIN users through the
+-- database administration interface, then grant membership to the group.
+create role enpf_bi_reader nologin;
+create role enpf_data_loader nologin;
 
 grant usage on schema enpf_demo to enpf_bi_reader, enpf_data_loader;
 grant select on enpf_demo.employers, enpf_demo.payroll_records,
