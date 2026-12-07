@@ -27,6 +27,8 @@ def assess_row(row: dict) -> dict:
     paid = number(row.get("total_paid"))
     expected_wages = number(row.get("expected_contributory_wages"))
     declared_wages = number(row.get("declared_contributory_wages"))
+    gross_payroll = number(row.get("gross_payroll_total"))
+    prior_avg_gross_payroll = number(row.get("prior_avg_gross_payroll"))
     employee_count = int(number(row.get("expected_employee_count")))
     prior_count = int(number(row.get("prior_employee_count")))
     due = parse_date(row.get("due_date"))
@@ -41,10 +43,11 @@ def assess_row(row: dict) -> dict:
         "LATE_PAYMENT": payment_date is not None and due is not None and payment_date > due,
         "PAYROLL_MISMATCH": submitted and expected_wages > 0 and declared_wages < expected_wages * 0.95,
         "HEADCOUNT_DROP": prior_count > 0 and employee_count < prior_count * 0.70,
+        "PAYROLL_SPIKE": prior_avg_gross_payroll > 0 and gross_payroll > prior_avg_gross_payroll * 1.75,
     }
     weights = {"MISSING_RETURN": 30, "DECLARATION_SHORTFALL": 30,
                "PAYMENT_SHORTFALL": 35, "LATE_PAYMENT": 25,
-               "PAYROLL_MISMATCH": 25, "HEADCOUNT_DROP": 15}
+               "PAYROLL_MISMATCH": 25, "HEADCOUNT_DROP": 15, "PAYROLL_SPIKE": 20}
     score = min(100, sum(weights[k] for k, enabled in flags.items() if enabled))
     result = dict(row)
     for name, enabled in flags.items():
