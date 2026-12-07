@@ -3,7 +3,7 @@ let
     Server = "YOUR_SESSION_POOLER_HOST:5432",
     Database = "postgres",
     Source = PostgreSQL.Database(Server, Database, [CreateNavigationProperties = true]),
-    Compliance = Source{[Schema = "enpf_demo", Item = "employer_monthly_compliance"]}[Data],
+    Compliance = Source{[Schema = "enpf_demo", Item = "employer_risk_profiles"]}[Data],
     Types = Table.TransformColumnTypes(Compliance, {
         {"contribution_month", type date},
         {"due_date", type date},
