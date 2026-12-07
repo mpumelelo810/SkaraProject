@@ -90,6 +90,8 @@ flags as (
         (return_submitted and declared_total_contribution < expected_total_contribution * 0.95) as flag_declaration_shortfall,
         (current_date > due_date and coalesce(total_paid,0) < expected_total_contribution * 0.95) as flag_payment_shortfall,
         (last_payment_date > due_date) as flag_late_payment,
+        (return_submitted and return_submitted_date > due_date) as flag_late_return,
+        (registration_status <> 'ACTIVE') as flag_registration_pending,
         (return_submitted and declared_contributory_wages < expected_contributory_wages * 0.95) as flag_payroll_mismatch,
         (prior_employee_count is not null and prior_employee_count > 0
           and expected_employee_count < prior_employee_count * 0.70) as flag_headcount_drop,
@@ -104,6 +106,8 @@ scored as (
             (case when flag_declaration_shortfall then 30 else 0 end) +
             (case when flag_payment_shortfall then 35 else 0 end) +
             (case when flag_late_payment then 25 else 0 end) +
+            (case when flag_late_return then 20 else 0 end) +
+            (case when flag_registration_pending then 15 else 0 end) +
             (case when flag_payroll_mismatch then 25 else 0 end) +
             (case when flag_headcount_drop then 15 else 0 end) +
             (case when flag_payroll_spike then 20 else 0 end)
@@ -119,6 +123,8 @@ select *,
         case when flag_declaration_shortfall then 'Declared contribution below expected' end,
         case when flag_payment_shortfall then 'Payment shortfall after due date' end,
         case when flag_late_payment then 'Payment received after due date' end,
+        case when flag_late_return then 'Return submitted after due date' end,
+        case when flag_registration_pending then 'Employer registration requires verification' end,
         case when flag_payroll_mismatch then 'Declared payroll below payroll records' end,
         case when flag_headcount_drop then 'Employee count decreased materially' end,
         case when flag_payroll_spike then 'Gross payroll increased sharply versus recent history' end
@@ -151,6 +157,18 @@ select employer_id, employer_name, sector, region, contribution_month,
        'A received payment was recorded after the due date.',
        outstanding_amount
 from enpf_demo.employer_risk_profiles where flag_late_payment
+union all
+select employer_id, employer_name, sector, region, contribution_month,
+       due_date, risk_score, risk_tier, 'LATE_RETURN',
+       'Employer return was recorded after the monitoring due date.',
+       outstanding_amount
+from enpf_demo.employer_risk_profiles where flag_late_return
+union all
+select employer_id, employer_name, sector, region, contribution_month,
+       due_date, risk_score, risk_tier, 'REGISTRATION_REVIEW',
+       'Employer registration status is not active and requires verification.',
+       outstanding_amount
+from enpf_demo.employer_risk_profiles where flag_registration_pending
 union all
 select employer_id, employer_name, sector, region, contribution_month,
        due_date, risk_score, risk_tier, 'PAYROLL_MISMATCH',
