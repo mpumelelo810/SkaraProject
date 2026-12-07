@@ -131,7 +131,9 @@ def generate(output_dir: Path, seed: int = SEED) -> dict[str, int]:
                     amount = round(expected_total * 0.65, 2)
                 if index == 4 and period >= date(2025, 7, 1):
                     amount = declared_total
-                delay = rng.randint(0, 5) + (rng.randint(8, 25) if late_payment else 0)
+                delay = rng.randint(-15, 0)
+                if late_payment:
+                    delay = rng.randint(8, 25)
                 payments.append({
                     "payment_id": f"PAY-{index:04d}-{period:%Y%m}",
                     "employer_id": employer_id,
