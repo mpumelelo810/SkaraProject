@@ -17,20 +17,29 @@ SUM ( EmployerCompliance[total_paid] )
 Outstanding Contributions =
 SUM ( EmployerCompliance[outstanding_amount] )
 
+Periods Past Due =
+CALCULATE (
+    [Total Employer Periods],
+    EmployerCompliance[due_date] < TODAY ()
+)
+
 Employer Periods with Returns =
-CALCULATE ( [Total Employer Periods], EmployerCompliance[return_submitted] = TRUE () )
+CALCULATE (
+    [Periods Past Due],
+    EmployerCompliance[return_submitted] = TRUE ()
+)
 
 Return Submission Rate =
-DIVIDE ( [Employer Periods with Returns], [Total Employer Periods] )
+DIVIDE ( [Employer Periods with Returns], [Periods Past Due] )
 
 On-Time Full Payment Periods =
 CALCULATE (
-    [Total Employer Periods],
+    [Periods Past Due],
     EmployerCompliance[payment_monitoring_status] = "PAID_ON_TIME"
 )
 
 On-Time Full Payment Rate =
-DIVIDE ( [On-Time Full Payment Periods], [Total Employer Periods] )
+DIVIDE ( [On-Time Full Payment Periods], [Periods Past Due] )
 
 High-Risk Employer Periods =
 CALCULATE ( [Total Employer Periods], EmployerCompliance[risk_tier] = "HIGH" )
@@ -53,7 +62,7 @@ AVERAGE ( EmployerCompliance[risk_score] )
 Contribution Reconciliation Variance =
 [Expected Contributions] - [Contributions Received]
 
-// Calendar table for monthly trends:
+// Create this expression using Modeling -> New table (not New measure).
 Calendar =
 CALENDAR (
     MIN ( EmployerCompliance[contribution_month] ),
