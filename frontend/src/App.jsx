@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { supabase } from './supabase'
 import './App.css'
 import Account from './Account'
 
@@ -78,19 +79,108 @@ function About() {
     <div className="about-grid"><div className="quote"><span>“</span><p>Prepare a little at a time, and know where you stand.</p><small>The idea behind Sikhwama</small></div><div><h2>Where the project stands</h2><p>The Django repository is an early prototype with public pages, account forms and data models. It does not process payments, provide insurance cover or pay clinics. The regression experiment is not connected to the running application.</p><p>The next step is to repair the foundation, build secure accounts and create a traceable contribution history with simulated money. Real financial integration requires suitable partners and further testing.</p><a href="https://github.com/mpumelelo810/SkaraProject" target="_blank" rel="noreferrer">View the GitHub repository ↗</a></div></div><Notice />
   </main>
 }
+
 function Demo() {
-  const [entries, setEntries] = useState(seed)
-  const [amount, setAmount] = useState('')
-  const [goalInput, setGoalInput] = useState('1500')
-  const [goal, setGoal] = useState(1500)
-  const [message, setMessage] = useState('')
-  const balance = entries.reduce((sum, entry) => sum + entry.amount, 0)
-  const add = event => { event.preventDefault(); const value = Number(amount); if (!Number.isFinite(value) || value < .01 || value > 100000) { setMessage('Enter an amount between E 0.01 and E 100,000.'); return } setEntries([{ id: Date.now(), label: 'Demo contribution', date: new Intl.DateTimeFormat('en-SZ',{day:'2-digit',month:'short',year:'numeric'}).format(new Date()), amount: Math.round(value*100)/100 },...entries]); setAmount(''); setMessage('Added to this demo only. No money was moved.') }
-  const updateGoal = event => { event.preventDefault(); const value=Number(goalInput); if (!Number.isFinite(value)||value<1||value>1000000) { setMessage('Enter a goal between E 1 and E 1,000,000.'); return } setGoal(value); setMessage('Demo goal updated.') }
-  const reset = () => { setEntries(seed); setGoal(1500); setGoalInput('1500'); setAmount(''); setMessage('Demo values reset.') }
-  return <main className="wrap page dashboard"><span className="eyebrow">INTERACTIVE PREVIEW</span><div className="dash-heading"><div><h1>Your health savings,<br /><em>at a glance.</em></h1><p className="lead">Explore how a clear balance and contribution history could work.</p></div><button className="reset" onClick={reset}>Reset demo</button></div><Notice />
-    <div className="dash-grid"><section className="balance-box"><div>DEMO BALANCE <span>✦</span></div><strong>{money(balance)}</strong><p>A simulated balance for exploring the interface.</p><span className="watermark">✳</span></section><section className="panel"><h2>♡ &nbsp; Your savings goal</h2><div className="goal-value"><strong>{money(balance)}</strong> <span>of {money(goal)}</span></div><div className="progress"><div style={{width: Math.min(100,balance/goal*100)+'%'}} /></div><small>{Math.min(100,Math.round(balance/goal*100))}% of your demo goal reached</small><form className="goal-form" onSubmit={updateGoal}><label htmlFor="goal">Change goal (E)</label><div><input id="goal" type="number" min="1" value={goalInput} onChange={e=>setGoalInput(e.target.value)} /><button>Update</button></div></form></section></div>
-    <div className="dash-grid lower"><section className="panel"><div className="panel-head"><h2>Activity</h2><small>{entries.length} entries</small></div>{entries.map(item=><div className="entry" key={item.id}><span className="entry-icon">+</span><span><strong>{item.label}</strong><small>{item.date}</small></span><b>+ {money(item.amount)}</b></div>)}</section><section className="panel add-panel"><span className="feature-icon">+</span><h2>Try a contribution</h2><p>Add a simulated amount to see the balance and goal progress update.</p><form onSubmit={add}><label htmlFor="amount">Amount in Emalangeni</label><div className="money-input"><span>E</span><input id="amount" type="number" min=".01" max="100000" step=".01" placeholder="0.00" value={amount} onChange={e=>setAmount(e.target.value)} /></div><button className="button primary">Add demo contribution <span>→</span></button></form>{message && <p className="status" role="status">{message}</p>}</section></div>
+  const [rows, setRows] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [refresh, setRefresh] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    async function loadDataset() {
+      setLoading(true)
+      setError('')
+      try {
+        const columns = 'transaction_id,synthetic_user_id,created_at,amount_cents,channel,status,is_planted_anomaly,anomaly_type,scenario_note'
+        const pages = await Promise.all(
+          Array.from({ length: 5 }, (_, page) =>
+            supabase
+              .from('synthetic_demo_transactions')
+              .select(columns)
+              .order('created_at', { ascending: false })
+              .order('transaction_id', { ascending: false })
+              .range(page * 1000, (page + 1) * 1000 - 1)
+          )
+        )
+        const failed = pages.find(page => page.error)
+        if (failed) throw failed.error
+        const data = pages.flatMap(page => page.data || [])
+        if (active) setRows(data)
+      } catch (loadError) {
+        if (active) setError(loadError.message || 'Unable to load the synthetic dataset.')
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    loadDataset()
+    return () => { active = false }
+  }, [refresh])
+
+  const totalAmount = rows.reduce((sum, row) => sum + row.amount_cents, 0) / 100
+  const anomalyRows = rows.filter(row => row.is_planted_anomaly)
+  const memberCount = new Set(rows.map(row => row.synthetic_user_id)).size
+  const anomalyTypes = ['HIGH_VALUE', 'VELOCITY_BURST', 'REPEATED_AMOUNT', 'UNUSUAL_HOUR', 'BEHAVIOUR_SHIFT']
+  const latest = rows.slice(0, 12)
+  const dateLabel = value => new Intl.DateTimeFormat('en-SZ', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Africa/Mbabane',
+  }).format(new Date(value))
+
+  return <main className="wrap page dashboard">
+    <span className="eyebrow">SYNTHETIC PORTFOLIO DATASET</span>
+    <div className="dash-heading">
+      <div>
+        <h1>Explore the Sikhwama<br /><em>demo dataset.</em></h1>
+        <p className="lead">A read-only view of simulated contribution activity in Emalangeni (SZL). Every record is synthetic; no real money or member activity is represented.</p>
+      </div>
+      <button className="reset" onClick={() => setRefresh(value => value + 1)} disabled={loading}>Reload dataset</button>
+    </div>
+    <Notice />
+    {loading && <p role="status">Loading the 5,000 synthetic transactions…</p>}
+    {error && <p className="status" role="alert">Dataset could not be loaded: {error}</p>}
+    {!loading && !error && <>
+      <div className="dash-grid" style={{ marginTop: 20 }}>
+        <section className="balance-box">
+          <div>TOTAL SIMULATED CONTRIBUTIONS <span>✦</span></div>
+          <strong>{money(totalAmount)}</strong>
+          <p>Aggregate amount across {memberCount.toLocaleString()} synthetic members. This is not a real fund balance.</p>
+          <span className="watermark">✳</span>
+        </section>
+        <section className="panel">
+          <h2>Dataset overview</h2>
+          <div className="calc-results dataset-stats">
+            <div><small>Transactions</small><strong>{rows.length.toLocaleString()}</strong></div>
+            <div><small>Synthetic members</small><strong>{memberCount.toLocaleString()}</strong></div>
+            <div><small>Planted anomalies</small><strong>{anomalyRows.length.toLocaleString()}</strong></div>
+          </div>
+          <p className="dataset-note">Anomaly labels are planted simulation ground truth for testing and learning, not proof of fraud.</p>
+        </section>
+      </div>
+      <div className="dash-grid lower">
+        <section className="panel">
+          <div className="panel-head"><h2>Latest transactions</h2><small>12 of {rows.length.toLocaleString()}</small></div>
+          {latest.map(row => <div className="entry" key={row.transaction_id}>
+            <span className={row.is_planted_anomaly ? 'entry-icon anomaly-flag' : 'entry-icon'}>{row.is_planted_anomaly ? '!' : '+'}</span>
+            <span>
+              <strong>{row.transaction_id} · {row.synthetic_user_id}</strong>
+              <small>{dateLabel(row.created_at)} · {row.channel.replaceAll('_', ' ')} · {row.status}</small>
+              {row.is_planted_anomaly && <small className="anomaly-label">PLANTED: {row.anomaly_type.replaceAll('_', ' ')} — {row.scenario_note}</small>}
+            </span>
+            <b>{money(row.amount_cents / 100)}</b>
+          </div>)}
+        </section>
+        <section className="panel">
+          <div className="panel-head"><h2>Planted anomaly types</h2><small>{anomalyRows.length} total</small></div>
+          {anomalyTypes.map(type => <div className="entry" key={type}>
+            <span className="entry-icon anomaly-flag">!</span>
+            <span><strong>{type.replaceAll('_', ' ')}</strong><small>Simulated investigation scenario</small></span>
+            <b>{anomalyRows.filter(row => row.anomaly_type === type).length}</b>
+          </div>)}
+        </section>
+      </div>
+    </>}
   </main>
 }
 function App() {
