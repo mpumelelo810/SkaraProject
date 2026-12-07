@@ -9,7 +9,7 @@ This is an educational demonstration of employer contribution monitoring. It is 
 ### Contribution wage ceilings
 The ENPF public notice reproduces Legal Notice No. 5 of 2025 and lists monthly wage ceilings of E4,000 for 2025, E4,300 for 2026, E4,600 for 2027, E4,900 for 2028 and E5,200 for 2029.
 
-The same notice states the 2026 maximum total contribution as E430 per employee, split E215:E215. The project represents this as a 10% total contribution rate and equal 5% employer / 5% employee shares. Verify the operative rate and share rules independently before real use.
+The same notice states the 2026 maximum total contribution as E430 per employee, split E215:E215. The project represents this as a 10% total contribution rate and equal 5% employer / 5% employee shares. The total contribution amounts and splits modelled for other years are extrapolations from that assumption, not separately verified maximum amounts. Verify the operative rate and share rules independently before real use.
 
 Official notice: https://enpf.co.sz/
 
