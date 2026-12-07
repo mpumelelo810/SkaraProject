@@ -17,7 +17,7 @@ The academic project was developed by Mpumelelo Mancoba Dlamini and Mfanwekhaya 
 | Payments and insurance | Product ideas only; no live integrations or policies |
 | Supabase | Dedicated free project; React authentication and saved demo goals/contributions protected by ownership policies |
 
-The React demo uses in-memory data. Refreshing the page resets it. Django serves the built React landing page at `/`; My account uses Supabase Auth and PostgreSQL. Legacy Django accounts remain separate.
+The public Explore demo reads a separate, read-only synthetic dataset from Supabase (`synthetic_demo_transactions`). It contains 5,000 simulated transactions across 100 synthetic member labels, including 250 planted anomaly examples. These records are not real member activity, contributions, money, or insurance activity. My account remains separate and uses Supabase Auth with user-owned goals and simulated contributions. Legacy Django accounts remain separate.
 
 ## Run the React frontend
 
