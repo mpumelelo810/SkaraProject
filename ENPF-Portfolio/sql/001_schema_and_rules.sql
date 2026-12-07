@@ -117,10 +117,21 @@ begin
 end
 $$;
 
-grant usage on schema enpf_demo to enpf_bi_reader;
+do $
+begin
+    if not exists (select 1 from pg_roles where rolname = 'enpf_data_loader') then
+        create role enpf_data_loader nologin;
+    end if;
+end
+$;
+
+grant usage on schema enpf_demo to enpf_bi_reader, enpf_data_loader;
 grant select on enpf_demo.employers, enpf_demo.payroll_records,
     enpf_demo.employer_returns, enpf_demo.employer_payments,
     enpf_demo.compliance_rule_config to enpf_bi_reader;
+grant insert on enpf_demo.employers, enpf_demo.payroll_records,
+    enpf_demo.employer_returns, enpf_demo.employer_payments,
+    enpf_demo.ground_truth_scenarios to enpf_data_loader;
 
 -- RLS is enabled as defence in depth. BI group can read synthetic source data
 -- only. No BI policy is created for ground_truth_scenarios or case notes.
@@ -147,6 +158,23 @@ create policy bi_read_payments on enpf_demo.employer_payments
 drop policy if exists bi_read_rules on enpf_demo.compliance_rule_config;
 create policy bi_read_rules on enpf_demo.compliance_rule_config
     for select to enpf_bi_reader using (true);
+
+-- Data-loader group can insert synthetic rows. It cannot update/delete records.
+drop policy if exists loader_insert_employers on enpf_demo.employers;
+create policy loader_insert_employers on enpf_demo.employers
+    for insert to enpf_data_loader with check (true);
+drop policy if exists loader_insert_payroll on enpf_demo.payroll_records;
+create policy loader_insert_payroll on enpf_demo.payroll_records
+    for insert to enpf_data_loader with check (true);
+drop policy if exists loader_insert_returns on enpf_demo.employer_returns;
+create policy loader_insert_returns on enpf_demo.employer_returns
+    for insert to enpf_data_loader with check (true);
+drop policy if exists loader_insert_payments on enpf_demo.employer_payments;
+create policy loader_insert_payments on enpf_demo.employer_payments
+    for insert to enpf_data_loader with check (true);
+drop policy if exists loader_insert_ground_truth on enpf_demo.ground_truth_scenarios;
+create policy loader_insert_ground_truth on enpf_demo.ground_truth_scenarios
+    for insert to enpf_data_loader with check (true);
 
 -- Grant case management rights only if a separately authenticated review app
 -- is implemented and its users/roles have been explicitly designed.
