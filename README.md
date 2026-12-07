@@ -52,3 +52,9 @@ Sikhwama Health Insurance is an Eswatini-focused health finance concept original
 Dedicated project: Sikhwama Health Insurance (`zqxnxflsbcfacdskfbfz`). My account uses email/password Auth, saved goals and append-only simulated contributions stored as integer cents. Public Explore demo still resets on refresh. No real money is moved.
 
 Only the publishable key is included in browser code. Optional overrides are in `frontend/.env.example`; copy to `.env.local` before rebuilding. Never put a secret/service-role key in the frontend. Signup email delivery can restrict recipients during testing; configure confirmation redirects for the final hosted URL before launch. See `supabase/README.md`.
+
+## ENPF Compliance Analytics Portfolio
+
+An independent project focused on employer contribution monitoring, payroll reconciliation, risk scoring, Power BI dashboards and Excel compliance reporting. It uses synthetic data and is not affiliated with ENPF.
+
+[Open the ENPF Portfolio project folder](https://github.com/mpumelelo810/SkaraProject/tree/main/ENPF-Portfolio).
